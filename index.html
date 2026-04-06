@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Crypto System</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{background:linear-gradient(135deg,#667eea,#764ba2);color:#333}
+
+.container{display:flex;height:100vh}
+
+/* Sidebar */
+.sidebar{
+ width:240px;
+ background:rgba(255,255,255,0.1);
+ backdrop-filter:blur(10px);
+ color:white;
+ padding:20px;
+}
+.sidebar h2{margin-bottom:20px}
+.sidebar button{
+ width:100%;
+ padding:12px;
+ margin:8px 0;
+ border:none;
+ background:rgba(255,255,255,0.2);
+ color:white;
+ border-radius:8px;
+ cursor:pointer;
+}
+.sidebar button:hover{background:rgba(255,255,255,0.4)}
+
+/* Content */
+.content{flex:1;padding:30px;overflow:auto}
+
+.section{
+ display:none;
+ background:white;
+ padding:25px;
+ border-radius:15px;
+ box-shadow:0 10px 25px rgba(0,0,0,0.2);
+ margin-bottom:20px;
+}
+
+.card-title{
+ font-size:20px;
+ margin-bottom:15px;
+ font-weight:600;
+}
+
+input,select{
+ width:100%;
+ padding:12px;
+ margin:10px 0;
+ border-radius:10px;
+ border:1px solid #ddd;
+}
+
+button{
+ padding:10px 20px;
+ background:linear-gradient(135deg,#667eea,#764ba2);
+ color:white;
+ border:none;
+ border-radius:10px;
+ cursor:pointer;
+ margin:5px;
+}
+
+#result{
+ margin-top:10px;
+ background:#f1f3f6;
+ padding:10px;
+ border-radius:10px;
+}
+
+/* Password bar */
+.bar{height:10px;background:#ddd;border-radius:5px}
+.fill{height:100%;width:0%;background:green;border-radius:5px}
+
+canvas{margin-top:20px}
+
+#theoryImage img, #diagramContainer{
+  margin-top: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  max-width: 100%;
+  border-radius:10px;
+}
+
+/* AES Animation */
+#diagramContainer{position:relative;height:250px;overflow:hidden;}
+.block{width:50px;height:50px;background:#667eea;color:white;display:flex;align-items:center;justify-content:center;position:absolute;border-radius:5px;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <h2>🔐 Crypto</h2>
+  <button onclick="showSection('theory')">📘 Theory</button>
+  <button onclick="showSection('simulator')">🧪 Simulator</button>
+  <button onclick="showSection('graph')">📊 Graph</button>
+  <button onclick="showSection('password')">🔐 Password</button>
+</div>
+
+<!-- Content -->
+<div class="content">
+
+<!-- THEORY -->
+<div id="theory" class="section">
+  <div class="card-title">Cryptography Theory</div>
+
+  <button onclick="showTheory('crypto')">Cryptography</button>
+  <button onclick="showTheory('encryption')">Encryption</button>
+  <button onclick="showTheory('decryption')">Decryption</button>
+  <button onclick="showTheory('aes')">AES</button>
+  <button onclick="showTheory('rsa')">RSA</button>
+
+  <div id="theoryContent"></div>
+  <div id="theoryImage"></div>
+  <div id="diagramContainer"></div>
+</div>
+
+<!-- SIMULATOR -->
+<div id="simulator" class="section">
+  <div class="card-title">Encryption Simulator</div>
+
+  <input type="text" id="text" placeholder="Enter Text">
+  <input type="text" id="key" placeholder="Enter Key">
+
+  <select id="algo">
+    <option value="aes">AES</option>
+    <option value="caesar">Caesar</option>
+    <option value="base64">Base64</option>
+    <option value="sha256">SHA-256</option>
+    <option value="rsa">RSA</option>
+  </select>
+
+  <button onclick="encrypt()">Encrypt</button>
+  <button onclick="decrypt()">Decrypt</button>
+
+  <div id="result"></div>
+</div>
+
+<!-- GRAPH -->
+<div id="graph" class="section">
+  <div class="card-title">Encryption Time Graph</div>
+  <canvas id="chart"></canvas>
+</div>
+
+<!-- PASSWORD -->
+<div id="password" class="section">
+  <div class="card-title">Password Strength Checker</div>
+
+  <input type="text" id="pass" placeholder="Enter Password" oninput="checkPassword()">
+
+  <div class="bar"><div class="fill" id="fill"></div></div>
+  <p id="strength"></p>
+</div>
+
+</div>
+</div>
+
+<script>
+/* SECTION SWITCH */
+function showSection(id){
+ document.querySelectorAll('.section').forEach(s=>s.style.display='none');
+ document.getElementById(id).style.display='block';
+ clearDiagram();
+}
+
+/* THEORY + IMAGE + ANIMATION */
+function showTheory(type){
+ let content="";
+ let image="";
+ clearDiagram();
+
+ if(type==="crypto"){
+  content = `<h3>Cryptography</h3>
+<p>Cryptography is the art of protecting data.</p>
+<p>It ensures confidentiality, integrity, authentication, and non-repudiation.</p>
+<p>Modern cryptography is based on complex mathematical algorithms.</p>
+<p>It is widely used in banking, messaging apps, and secure communications.</p>
+<p>Symmetric and asymmetric cryptography are the two main types.</p>
+<p>Key management is a critical aspect of cryptography.</p>
+<p>It also enables digital signatures and secure key exchanges.</p>
+<p>Encryption and decryption are core functions of cryptography.</p>
+<p>Without cryptography, online transactions would be insecure.</p>
+<p>It is a cornerstone of cybersecurity in the digital age.</p>`;
+  image = `<img src="https://cdn-icons-png.flaticon.com/512/3064/3064197.png" width="300">`;
+ }
+
+ else if(type==="encryption"){
+  content = `<h3>Encryption</h3>
+<p>Encryption transforms readable data into an unreadable format called cipher text.</p>
+<p>It prevents unauthorized access during data transmission.</p>
+<p>Symmetric encryption uses the same key for encrypting and decrypting.</p>
+<p>Asymmetric encryption uses public/private key pairs.</p>
+<p>Encryption algorithms include AES, RSA, and DES.</p>
+<p>It is essential for secure messaging, banking, and cloud storage.</p>
+<p>Modern protocols like HTTPS rely on encryption.</p>
+<p>It protects sensitive personal and business information.</p>
+<p>Key length determines the strength of encryption.</p>
+<p>Without encryption, data breaches would be common.</p>`;
+  image = `<img src="https://cdn-icons-png.flaticon.com/512/2092/2092063.png" width="300">`;
+ }
+
+ else if(type==="decryption"){
+  content = `<h3>Decryption</h3>
+<p>Decryption converts cipher text back into readable plain text.</p>
+<p>Only authorized users with the correct key can decrypt the data.</p>
+<p>Symmetric encryption uses the same key for decryption.</p>
+<p>Asymmetric encryption uses the private key for decryption.</p>
+<p>Decryption ensures secure communication over insecure networks.</p>
+<p>It is essential in email, messaging, and banking applications.</p>
+<p>It complements encryption to maintain data security.</p>
+<p>Without decryption, encrypted data would be useless to intended users.</p>
+<p>Algorithms must be implemented correctly to prevent vulnerabilities.</p>
+<p>Decryption is a fundamental process in modern cybersecurity.</p>`;
+  image = `<img src="https://cdn-icons-png.flaticon.com/512/565/565547.png" width="300">`;
+ }
+
+ else if(type==="aes"){
+  content = `<h3>AES (Advanced Encryption Standard)</h3>
+<p>AES is a symmetric encryption algorithm used worldwide.</p>
+<p>It encrypts data in blocks of 128 bits with key sizes of 128/192/256 bits.</p>
+<p>It uses multiple rounds of substitution, permutation, and mixing operations.</p>
+<p>Highly secure and fast, suitable for real-time applications.</p>
+<p>Replaced DES due to better security and efficiency.</p>
+<p>Used in HTTPS, VPNs, and secure file storage.</p>
+<p>AES ensures confidentiality of sensitive data.</p>
+<p>It can be implemented in software and hardware.</p>
+<p>Modern cryptography standards rely heavily on AES.</p>
+<p>It is a backbone of secure communications.</p>`;
+  animateAES();
+ }
+
+ else if(type==="rsa"){
+  content = `<h3>RSA Algorithm</h3>
+<p>RSA is an asymmetric encryption algorithm using public and private keys.</p>
+<p>Security depends on factoring large prime numbers.</p>
+<p>It allows secure data exchange without sharing a secret key.</p>
+<p>Used for digital signatures and secure communications.</p>
+<p>Slower than symmetric algorithms but highly secure.</p>
+<p>Used in SSL/TLS protocols and secure emails.</p>
+<p>Public key encrypts; private key decrypts.</p>
+<p>Key size affects security level; typically 2048 bits or higher.</p>
+<p>RSA is fundamental for modern public key infrastructures.</p>
+<p>It ensures both confidentiality and authentication of messages.</p>`;
+  animateRSA();
+ }
+
+ document.getElementById("theoryContent").innerHTML = content;
+ document.getElementById("theoryImage").innerHTML = image;
+}
+
+/* CLEAR DIAGRAM */
+function clearDiagram(){ 
+ let container=document.getElementById('diagramContainer');
+ container.innerHTML=''; 
+}
+
+/* AES ANIMATION */
+function animateAES(){
+ const container = document.getElementById('diagramContainer');
+ const blocks = ['B1','B2','B3','B4'];
+ blocks.forEach((b,i)=>{
+   const block=document.createElement('div');
+   block.className='block';
+   block.innerText=b;
+   block.style.top='50px';
+   block.style.left=`${50 + i*60}px`;
+   container.appendChild(block);
+   setTimeout(()=>block.style.left=`${250 + i*60}px`,500);
+ });
+}
+
+/* RSA ANIMATION */
+function animateRSA(){
+ const container = document.getElementById('diagramContainer');
+ const steps = ['KeyGen','Encrypt','Decrypt','Output'];
+ steps.forEach((s,i)=>{
+   const block=document.createElement('div');
+   block.className='block';
+   block.innerText=s;
+   block.style.top='50px';
+   block.style.left=`${50 + i*70}px`;
+   container.appendChild(block);
+   setTimeout(()=>block.style.top='150px',500);
+ });
+}
+
+/* CAESAR */
+function caesarEncrypt(t,k){
+ return t.split('').map(c=>String.fromCharCode(c.charCodeAt(0)+k)).join('');
+}
+function caesarDecrypt(t,k){
+ return t.split('').map(c=>String.fromCharCode(c.charCodeAt(0)-k)).join('');
+}
+
+/* RSA DEMO */
+function rsaEncrypt(t){ return btoa(t); }
+function rsaDecrypt(t){ return atob(t); }
+
+/* ENCRYPT */
+function encrypt(){
+ let t=text.value;
+ let k=key.value;
+ let a=algo.value;
+ let start=performance.now();
+ let r="";
+
+ if(a==='aes') r=CryptoJS.AES.encrypt(t,k).toString();
+ else if(a==='caesar') r=caesarEncrypt(t,parseInt(k));
+ else if(a==='base64') r=btoa(t);
+ else if(a==='sha256') r=CryptoJS.SHA256(t).toString();
+ else if(a==='rsa') r=rsaEncrypt(t);
+
+ let end=performance.now();
+ result.innerText="Encrypted: "+r;
+ drawGraph(end-start);
+}
+
+/* DECRYPT */
+function decrypt(){
+ let t=text.value;
+ let k=key.value;
+ let a=algo.value;
+ let r="";
+
+ if(a==='aes'){
+  let bytes=CryptoJS.AES.decrypt(t,k);
+  r=bytes.toString(CryptoJS.enc.Utf8);
+ }
+ else if(a==='caesar') r=caesarDecrypt(t,parseInt(k));
+ else if(a==='base64') r=atob(t);
+ else if(a==='sha256') r="Cannot decrypt hash";
+ else if(a==='rsa') r=rsaDecrypt(t);
+
+ result.innerText="Decrypted: "+r;
+}
+
+/* GRAPH */
+function drawGraph(time){
+ new Chart(document.getElementById('chart'),{
+  type:'bar',
+  data:{
+    labels:['Execution Time'],
+    datasets:[{
+      label:'Milliseconds',
+      data:[time],
+      backgroundColor:'#667eea'
+    }]
+  }
+ });
+}
+
+/* PASSWORD STRENGTH */
+function checkPassword(){
+ let p=pass.value;
+ let width=30;
+ let txt="Weak";
+ if(p.length>8 && /[A-Z]/.test(p) && /[0-9]/.test(p)){
+  width=100; txt="Strong";
+ }
+ else if(p.length>5){
+  width=60; txt="Medium";
+ }
+ fill.style.width=width+"%";
+ strength.innerText="Strength: "+txt;
+}
+
+/* DEFAULT LOAD */
+showSection('simulator');
+</script>
+
+</body>
+</html>

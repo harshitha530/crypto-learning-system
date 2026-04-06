@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Signup</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+<style>
+body{
+  margin:0;
+  font-family:Poppins;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#667eea,#764ba2);
+}
+.box{
+  background:white;
+  padding:30px;
+  border-radius:15px;
+  width:320px;
+  text-align:center;
+  box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+input{
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  border-radius:10px;
+  border:1px solid #ddd;
+}
+button{
+  width:100%;
+  padding:12px;
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  color:white;
+  border:none;
+  border-radius:10px;
+}
+.bar{
+  height:8px;background:#ddd;border-radius:5px;margin-top:5px
+}
+.fill{
+  height:100%;width:0%;background:green;border-radius:5px
+}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h2>📝 Signup</h2>
+<input type="text" id="newUser" placeholder="Username">
+<input type="password" id="newPass" placeholder="Password" oninput="check()">
+
+<div class="bar"><div class="fill" id="fill"></div></div>
+<p id="strength"></p>
+
+<button onclick="signup()">Signup</button>
+<p id="msg"></p>
+</div>
+
+<script>
+function check(){
+ let p=newPass.value;
+ let width=30;
+ let txt="Weak";
+
+ if(p.length>8 && /[A-Z]/.test(p) && /[0-9]/.test(p)){
+   width=100; txt="Strong";
+ }
+ else if(p.length>5){
+   width=60; txt="Medium";
+ }
+
+ fill.style.width=width+"%";
+ strength.innerText=txt;
+}
+
+function signup(){
+ let u=newUser.value;
+ let p=newPass.value;
+
+ if(u===""||p===""){
+   msg.innerText="Fill all fields"; return;
+ }
+
+ localStorage.setItem("username",u);
+ localStorage.setItem("password",p);
+
+ msg.innerText="Account created!";
+ setTimeout(()=>window.location.href="login.html",1500);
+}
+</script>
+
+</body>
+</html>

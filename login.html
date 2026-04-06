@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+<style>
+body{
+  margin:0;
+  font-family:Poppins;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#667eea,#764ba2);
+}
+.box{
+  background:white;
+  padding:30px;
+  border-radius:15px;
+  width:320px;
+  text-align:center;
+  box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+input{
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  border-radius:10px;
+  border:1px solid #ddd;
+}
+button{
+  width:100%;
+  padding:12px;
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  color:white;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+}
+a{display:block;margin-top:10px;color:#764ba2;text-decoration:none}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h2>🔐 Login</h2>
+<input type="text" id="user" placeholder="Username">
+<input type="password" id="pass" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="msg"></p>
+<a href="signup.html">Create Account</a>
+</div>
+
+<script>
+function login(){
+ let u=user.value;
+ let p=pass.value;
+
+ let su=localStorage.getItem("username");
+ let sp=localStorage.getItem("password");
+
+ if(u===su && p===sp){
+   window.location.href="index.html";
+ } else msg.innerText="Invalid login";
+}
+</script>
+
+</body>
+</html>
